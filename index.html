@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Type O Meal Planner PH</title>
+    
+    <!-- === OPEN GRAPH / FACEBOOK SHARING METADATA === -->
+    <meta property="og:title" content="Blood Type O Meal Planner PH: Culinary Harmony">
+    <meta property="og:description" content="Optimize your energy with Pinoy nutrition. A 7-day interactive meal plan with recipes, macro tracking, and local ingredients.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://placehold.co/1200x630/4A573F/ffffff?text=Blood+Type+O+PH+Meal+Plan">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Earthy Wellness with Vibrant Accents -->
+    <!-- Application Structure Plan: The application is designed as a single-page interactive dashboard. 
+         1. Header: Sets the context with the core message from the source report ("Culinary Harmony").
+         2. Navigation: A horizontal, scrollable day selector (Mon-Sun) allows for non-linear exploration, crucial for mobile users planning their week.
+         3. Dynamic Dashboard: The central view splits into two interactive columns on desktop (stacking on mobile):
+            - Left: Meal Cards (Breakfast, Lunch, Dinner) containing specific ingredients and step-by-step preparation guides.
+            - Right: A 'Daily Macro Focus' donut chart providing immediate visual feedback on the nutritional balance (Protein/Carbs/Fats).
+         4. Educational Sections: Static content blocks for the "Lard Artisan Guide" and general guidelines ensure key reference material is always accessible below the daily interactions.
+         5. Footer: Contains the mandatory legal disclaimer and copyright notice to fulfill liability requirements.
+         This structure prioritizes the user's workflow: Plan -> Shop -> Cook -> Learn. -->
+    
+    <!-- Visualization & Content Choices: 
+         - Source: Quantitative Macronutrient Estimates -> Goal: Inform/Compare -> Viz: Donut Chart (Chart.js). Interaction: Updates with animation on day change. Justification: Provides a quick visual summary of the diet's 'Hunter' archetype focus (high protein). Method: Canvas.
+         - Source: Weekly Meal Schedule -> Goal: Organize -> Viz: Interactive Day Buttons. Interaction: Filter content. Justification: Reduces cognitive load by showing only one day at a time. Method: Vanilla JS.
+         - Source: Culinary Guides (Recipes) -> Goal: Inform/Instruct -> Viz: Card Layout with HTML Lists. Interaction: Scroll/Read. Justification: Structured lists are the standard for readable recipes. Method: HTML/Tailwind.
+         - Source: Disclaimer & Liability -> Goal: Inform/Protect -> Viz: High-contrast footer block. Interaction: Passive reading. Justification: Legally required separation from content. Method: HTML.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            background-color: #FDFBF5; /* Warm neutral background */
+            font-family: 'Inter', sans-serif;
+        }
+        .active-day {
+            background-color: #4A573F !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transform: scale(1.05);
+        }
+        .day-btn {
+            transition: all 0.2s ease-in-out;
+            white-space: nowrap;
+        }
+        .day-btn:hover {
+            background-color: #8C9A7A;
+            color: #FFFFFF;
+        }
+        .meal-card {
+            transition: transform 0.2s;
+        }
+        .meal-card:hover {
+            transform: translateY(-2px);
+        }
+        /* Chart Container Styling - Critical for Responsiveness */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 300px; /* Fixed height for consistency */
+            margin-left: auto;
+            margin-right: auto;
+        }
+        /* Mobile horizontal scroll snap for nav */
+        .scroll-container {
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none; /* Firefox */
+        }
+        .scroll-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="text-gray-800 antialiased">
+
+    <div class="max-w-5xl mx-auto px-4 py-8 md:py-12">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold text-gray-900 tracking-tight mb-3" style="color: #2F3E24;">Blood Type O Meal Planner PH</h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Culinary Harmony for Your Biology. Optimize your energy with the power of Pinoy nutrition, bridging ancestral health with local flavors.
+            </p>
+        </header>
+
+        <!-- Main Dashboard Interface -->
+        <main>
+            <!-- Navigation: Day Selector -->
+            <div class="mb-8">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 text-center md:text-left">Select a Day to Plan:</p>
+                <div class="scroll-container flex space-x-3 overflow-x-auto pb-4 md:justify-center md:pb-0">
+                    <button onclick="updateApp('monday')" class="day-btn px-6 py-2 rounded-full border border-gray-300 bg-white text-gray-600 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" data-day="monday">Monday</button>
+                    <button onclick="updateApp('tuesday')" class="day-btn px-6 py-2 rounded-full border border-gray-300 bg-white text-gray-600 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" data-day="tuesday">Tuesday</button>
+                    <button onclick="updateApp('wednesday')" class="day-btn px-6 py-2 rounded-full border border-gray-300 bg-white text-gray-600 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" data-day="wednesday">Wednesday</button>
+                    <button onclick="updateApp('thursday')" class="day-btn px-6 py-2 rounded-full border border-gray-300 bg-white text-gray-600 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" data-day="thursday">Thursday</button>
+                    <button onclick="updateApp('friday')" class="day-btn px-6 py-2 rounded-full border border-gray-300 bg-white text-gray-600 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" data-day="friday">Friday</button>
+                    <button onclick="updateApp('saturday')" class="day-btn px-6 py-2 rounded-full border border-gray-300 bg-white text-gray-600 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" data-day="saturday">Saturday</button>
+                    <button onclick="updateApp('sunday')" class="day-btn px-6 py-2 rounded-full border border-gray-300 bg-white text-gray-600 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" data-day="sunday">Sunday</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                
+                <!-- Left Col: Meals -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 id="day-title" class="text-2xl font-bold text-gray-800"></h2>
+                        <span id="day-theme" class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 border border-green-200"></span>
+                    </div>
+                    
+                    <div id="meals-container" class="space-y-6">
+                        <!-- Meal cards injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Right Col: Stats & Quick Info -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Macro Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-800 mb-2">Vibrant Macro Tracking</h3>
+                        <p class="text-sm text-gray-500 mb-6">Visualizing the protein-rich balance (Hunter Archetype) your body craves.</p>
+                        <div class="chart-container">
+                            <canvas id="macroChart"></canvas>
+                        </div>
+                        <div class="mt-6 flex justify-center space-x-4 text-xs">
+                            <div class="flex items-center"><span class="w-3 h-3 rounded-full mr-1" style="background-color: #32CD32;"></span> Protein</div>
+                            <div class="flex items-center"><span class="w-3 h-3 rounded-full mr-1" style="background-color: #FF8C00;"></span> Carbs</div>
+                            <div class="flex items-center"><span class="w-3 h-3 rounded-full mr-1" style="background-color: #4169E1;"></span> Fats</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Guidelines -->
+                    <div class="bg-green-50 p-6 rounded-xl border border-green-100">
+                        <h3 class="text-lg font-bold text-green-900 mb-4">Core Principles</h3>
+                        <ul class="space-y-3 text-sm text-green-800">
+                            <li class="flex items-start">
+                                <span class="mr-2">💧</span>
+                                <span><strong>Hydration:</strong> Beneficial herbal teas (ginger, peppermint) & water. Avoid coffee.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">🥥</span>
+                                <span><strong>Oils:</strong> Use VCO, Olive Oil, or Lard.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">🍚</span>
+                                <span><strong>Starches:</strong> Minimize grains. Favor <em>Kamote</em> and <em>Saba</em>.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Section: Lard Guide -->
+            <section class="mb-12">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                        <h2 class="text-xl font-bold text-gray-800">The Lard Artisan Guide</h2>
+                        <p class="text-sm text-gray-500">Traditional, beneficial cooking fat rendering.</p>
+                    </div>
+                    <div class="p-6 md:p-8">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-3">Why Lard?</h3>
+                                <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                                    For Blood Type O, animal fats can be a stable source of energy. Rendering your own lard ensures it is pure, preservative-free, and perfect for high-heat Filipino cooking.
+                                </p>
+                            </div>
+                            <ol class="space-y-3 text-sm text-gray-700 list-decimal list-inside">
+                                <li><strong>Prep:</strong> Dice fresh, skinless back fat (<em>taba</em>) into 1-inch cubes.</li>
+                                <li><strong>Setup:</strong> Place in a pot with 1/4 cup water per pound of fat.</li>
+                                <li><strong>Render:</strong> Heat on lowest setting. Do not fry; melt slowly.</li>
+                                <li><strong>Patience:</strong> Cook 1-2 hours until liquid is clear and cracklings float.</li>
+                                <li><strong>Finish:</strong> Strain through cheesecloth into jars. Cool and store.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer: Legal & Copyright -->
+        <footer class="border-t border-gray-200 pt-8 mt-8">
+            <div class="bg-gray-100 rounded-lg p-6 md:p-8">
+                <h4 class="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3">Important Disclaimer</h4>
+                <div class="grid md:grid-cols-2 gap-6 text-xs text-gray-600 leading-relaxed">
+                    <div>
+                        <strong class="block mb-1 text-gray-800">For Information & Preparation Guidance Only</strong>
+                        <p>The Blood Type O Meal Planner PH is intended solely as an informational resource and a practical guide for meal preparation. The dietary suggestions provided are based on general blood type diet theories and should not be taken as professional medical advice, diagnosis, or treatment. Always consult with a qualified healthcare provider or licensed nutritionist before starting any new diet.</p>
+                    </div>
+                    <div>
+                        <strong class="block mb-1 text-gray-800">Limitation of Liability</strong>
+                        <p>By using this application, you acknowledge and agree that the developer, <strong>Pierre C. De La Cruz</strong>, is free from any and all liability, losses, or damages that may arise, directly or indirectly, from the use of this app. Users assume full responsibility for the selection of ingredients, food hygiene, and cooking safety.</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500">
+                    <p>© Copyright and Ownership Assertion Notice</p>
+                    <p>Owner: Pierre C. De La Cruz | Date: October 8, 2025</p>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Data Store: Complete Meal Plan Database
+        const mealData = {
+            monday: {
+                title: 'Monday',
+                theme: 'Fresh Start',
+                macros: [55, 15, 30], // Protein, Carbs, Fats
+                meals: [
+                    { time: 'Breakfast', title: 'High-Protein Scramble', ingredients: '2 Eggs, Malunggay, VCO, Papaya', prep: ['Sauté chopped Malunggay in VCO.', 'Whisk 2 eggs with pepper, pour over leaves.', 'Scramble until cooked. Serve with papaya.'] },
+                    { time: 'Lunch', title: 'Grilled Bangus (Milkfish)', ingredients: 'Bangus Belly, Calamansi, Garlic, Eggplant', prep: ['Marinate belly in calamansi, garlic, pepper (15 min).', 'Grill until cooked.', 'Grill eggplant, peel, mash with onions/vinegar for Ensalada.'] },
+                    { time: 'Dinner', title: 'Chicken & Squash Stir-fry', ingredients: 'Lean Chicken, Squash (Kalabasa), Kangkong', prep: ['Sauté garlic/onion. Brown diced chicken.', 'Add squash cubes and splash of water. Simmer.', 'Add Kangkong and season with patis. Cook until wilted.'] }
+                ]
+            },
+            tuesday: {
+                title: 'Tuesday',
+                theme: 'Seafood Focus',
+                macros: [40, 35, 25],
+                meals: [
+                    { time: 'Breakfast', title: 'Hearty Kamote and Tuyo', ingredients: 'Kamote, Tuyo, Fresh Tomato', prep: ['Steam/boil Kamote until tender.', 'Pan-fry Tuyo in little oil until crispy.', 'Serve together with sliced tomatoes.'] },
+                    { time: 'Lunch', title: 'Lean Beef Broth (Nilaga)', ingredients: 'Lean Beef, Pechay, Green Beans', prep: ['Boil beef until tender (1hr). Skim impurities.', 'Add onions and green beans.', 'Add Pechay at the end. Season with patis.'] },
+                    { time: 'Dinner', title: 'Steamed Grouper', ingredients: 'Lapu-Lapu Fillet, Ginger, Spring Onions', prep: ['Place fish on plate with ginger/onions.', 'Steam for 10-15 mins until flaky.', 'Serve with steamed Malunggay side.'] }
+                ]
+            },
+            wednesday: {
+                title: 'Wednesday',
+                theme: 'Raw and Light',
+                macros: [60, 15, 25],
+                meals: [
+                    { time: 'Breakfast', title: 'Vegetable Omelette', ingredients: 'Eggs, Onion, Sigarilyas, Bell Pepper', prep: ['Sauté veggies in VCO until tender.', 'Pour whisked eggs over mixture.', 'Cook until set. Serve with pineapple.'] },
+                    { time: 'Lunch', title: 'Chicken and Greens', ingredients: 'Chicken Thigh, Kangkong, Vinegar', prep: ['Grill seasoned chicken thigh.', 'Sauté garlic, add Kangkong, vinegar, patis (Adobo style).', 'Serve together.'] },
+                    { time: 'Dinner', title: 'Tuna Kinilaw', ingredients: 'Fresh Tuna, Vinegar, Ginger, Calamansi', prep: ['Dice fresh tuna into cubes.', 'Mix with vinegar, ginger, onions, calamansi.', 'Season with salt. Let sit 5 mins. Do not cook.'] }
+                ]
+            },
+            thursday: {
+                title: 'Thursday',
+                theme: 'Plantain and Prawns',
+                macros: [40, 35, 25],
+                meals: [
+                    { time: 'Breakfast', title: 'Baked Plantain & Eggs', ingredients: 'Saba Banana, Hard-boiled Eggs', prep: ['Boil or bake Saba banana until soft.', 'Hard boil 2 eggs.', 'Serve simple and warm.'] },
+                    { time: 'Lunch', title: 'Grilled Shrimp Salad', ingredients: 'Shrimp, Pechay, Tomato, Calamansi', prep: ['Marinate shrimp briefly. Grill quickly.', 'Toss fresh Pechay and tomato.', 'Top with shrimp and vinaigrette.'] },
+                    { time: 'Dinner', title: 'Ground Beef & Gourd (Upo)', ingredients: 'Lean Ground Beef, Upo (Bottle Gourd)', prep: ['Brown ground beef with garlic/onion.', 'Add cubed Upo and water.', 'Simmer until tender. Season with pepper.'] }
+                ]
+            },
+            friday: {
+                title: 'Friday',
+                theme: 'Citrus Beef',
+                macros: [50, 30, 20],
+                meals: [
+                    { time: 'Breakfast', title: 'Power Smoothie', ingredients: 'Malunggay, Banana, Water/Coconut Water', prep: ['Blend all ingredients until smooth.', 'Add ice if desired.', 'Drink immediately.'] },
+                    { time: 'Lunch', title: 'Large Chicken Salad', ingredients: 'Chicken Breast, Mixed Greens, Calamansi Dressing', prep: ['Shred cooked chicken.', 'Toss with lettuce, kangkong, tomato.', 'Dress with olive oil and calamansi.'] },
+                    { time: 'Dinner', title: 'Bistek Tagalog', ingredients: 'Lean Beef, Calamansi, Onions', prep: ['Marinate beef in calamansi/soy(amino) mix.', 'Pan-fry beef. Set aside.', 'Sauté onion rings. Return beef and sauce to simmer.'] }
+                ]
+            },
+            saturday: {
+                title: 'Saturday',
+                theme: 'Soup Day',
+                macros: [55, 15, 30],
+                meals: [
+                    { time: 'Breakfast', title: 'Tuna Flakes & Fruit', ingredients: 'Canned Tuna (drained), Mango', prep: ['Drain tuna oil. Mix with calamansi.', 'Serve with fresh ripe mango slices.'] },
+                    { time: 'Lunch', title: 'Sinigang na Hipon', ingredients: 'Shrimp, Tamarind, Radish, Kangkong', prep: ['Boil tamarind base water.', 'Add radish and eggplant.', 'Add shrimp and kangkong. Cook until pink.'] },
+                    { time: 'Dinner', title: 'Baked Chicken', ingredients: 'Drumsticks, Turmeric, Ampalaya', prep: ['Rub chicken with turmeric/garlic. Bake 375°F.', 'Sauté Ampalaya with garlic/egg (optional).'] }
+                ]
+            },
+            sunday: {
+                title: 'Sunday',
+                theme: 'Reset Day',
+                macros: [45, 20, 35],
+                meals: [
+                    { time: 'Breakfast', title: 'Sunny Side Up', ingredients: 'Eggs, Avocado, Dalandan', prep: ['Fry eggs sunny side up.', 'Serve with sliced avocado and orange.'] },
+                    { time: 'Lunch', title: 'Inihaw na Liempo', ingredients: 'Lean Pork Belly, Vinegar, Cucumber', prep: ['Marinate pork in vinegar/spice mix.', 'Grill until crispy.', 'Serve with cucumber vinegar salad.'] },
+                    { time: 'Dinner', title: 'Light Squash Soup', ingredients: 'Squash, Broth, Brown Rice (small)', prep: ['Boil squash until soft. Blend.', 'Season lightly.', 'Serve with 1/2 cup brown rice.'] }
+                ]
+            }
+        };
+
+        // --- Core Application Logic ---
+
+        let macroChartInstance = null;
+
+        function renderMeals(dayKey) {
+            const container = document.getElementById('meals-container');
+            const data = mealData[dayKey];
+            
+            // Clear existing
+            container.innerHTML = '';
+            
+            // Update Headers
+            document.getElementById('day-title').innerText = data.title;
+            document.getElementById('day-theme').innerText = data.theme;
+
+            // Generate Cards
+            data.meals.forEach(meal => {
+                const prepList = meal.prep.map(step => `<li class="mb-1">${step}</li>`).join('');
+                
+                const card = document.createElement('div');
+                card.className = 'meal-card bg-white p-5 rounded-lg shadow-sm border border-gray-200';
+                card.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-start justify-between border-b border-gray-100 pb-3 mb-3">
+                        <div>
+                            <span class="text-xs font-bold text-green-700 uppercase tracking-wide bg-green-50 px-2 py-1 rounded mb-2 inline-block">${meal.time}</span>
+                            <h4 class="text-xl font-bold text-gray-800">${meal.title}</h4>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-sm font-semibold text-gray-500 mb-1">Ingredients:</p>
+                        <p class="text-sm text-gray-800 italic">${meal.ingredients}</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-md">
+                        <p class="text-xs font-bold text-gray-500 uppercase mb-2">How to Prepare:</p>
+                        <ol class="list-decimal list-inside text-sm text-gray-700 space-y-1">
+                            ${prepList}
+                        </ol>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderChart(dayKey) {
+            const ctx = document.getElementById('macroChart').getContext('2d');
+            const data = mealData[dayKey].macros;
+
+            if (macroChartInstance) {
+                macroChartInstance.destroy();
+            }
+
+            macroChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Protein', 'Carbs', 'Fats'],
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#32CD32', // Vibrant Lime Green
+                            '#FF8C00', // Brilliant Orange
+                            '#4169E1'  // Royal Blue
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.parsed + '%';
+                                }
+                            },
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+
+        function updateApp(dayKey) {
+            // Update UI State
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                if(btn.dataset.day === dayKey) {
+                    btn.classList.add('active-day', 'border-transparent');
+                    btn.classList.remove('bg-white', 'text-gray-600', 'border-gray-300');
+                } else {
+                    btn.classList.remove('active-day', 'border-transparent');
+                    btn.classList.add('bg-white', 'text-gray-600', 'border-gray-300');
+                }
+            });
+
+            // Render Content
+            renderMeals(dayKey);
+            renderChart(dayKey);
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            updateApp('monday');
+        });
+
+    </script>
+</body>
+</html>
